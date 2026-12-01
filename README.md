@@ -1,6 +1,29 @@
 # AI-email-triage-agent
 A multi-agent customer support workflow built with LangGraph.js, TypeScript, and Claude, featuring intelligent routing, automated self-correction (reflection), and human-in-the-loop approval checkpoints.
 
+## Workflow Architecture
+
+```mermaid
+flowchart TD
+    START((START)) --> ingestEmail[ingestEmail]
+    ingestEmail --> triageRouter[triageRouter]
+
+    triageRouter -->|billing| billingAgent["billingAgent<br/>(RetryPolicy)"]
+    triageRouter -->|inventory / both| inventoryAgent["inventoryAgent<br/>(RetryPolicy)"]
+
+    inventoryAgent -->|category == both| billingAgent
+    inventoryAgent -->|category == inventory| reflectionReviewer["reflectionReviewer<br/>(RetryPolicy)"]
+    billingAgent --> reflectionReviewer
+
+    reflectionReviewer -->|approved| humanApproval{humanApproval<br/>HITL Interrupt}
+    reflectionReviewer -.->|needs revision| billingAgent
+    reflectionReviewer -.->|needs revision| inventoryAgent
+
+    humanApproval -->|approved| dispatchEmail[dispatchEmail]
+    humanApproval -->|rejected| END((END))
+    dispatchEmail --> END
+```
+
 ## Run the project
 
 1. Put your Anthropic key in the `.env` file.
