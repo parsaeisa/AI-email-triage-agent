@@ -75,3 +75,19 @@ Executed actions:
   - process_refund_to_balance: {"success":true,"newBalance":72.49,"refunded":59.99,"reason":"Order ORD-1001 cancelled: Mechanical Keyboard K77 (SKU-KB-77) out of stock"}
 Email sent: true
 ```
+
+## Future Works
+
+* Use `RedisServer` or `PostgresSaver` instead of `MemorySaver`. So if the electricity is off, we wouldn't loose the status of pending emails.
+* Implement the input stream in an **even-driven** way. So in the presence of tons of new emails, the momery don't overflow.
+* Move the UI from command line to something on web.
+* Add edit option before approving an email.
+* Connecting application to real email APIs.
+* Security:
+  * RBAC: Not all employees should be allowed to accept refunds over e.g. 100$.
+  * Remove user's sesitive data.
+  * Masking social security number or credit card numbers of users (GDPR).
+* Monitoring:
+  * Having eye on the number of tokens and their costs.
+  * Connecting to `LangSmith` or `LangFuse`. Idk what they are.
+  * Writing tests to make sure for example the `triageRouter` node does it's job properly.
